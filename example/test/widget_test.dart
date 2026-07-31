@@ -9,6 +9,9 @@ void main() {
   ) async {
     await tester.pumpWidget(const MyApp());
 
+    // The button is now below four demo cards in a ListView, so it isn't
+    // built until scrolled into view.
+    await tester.scrollUntilVisible(find.text('Check for violations'), 300);
     expect(find.text('Check for violations'), findsOneWidget);
   });
 

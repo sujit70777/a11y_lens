@@ -35,5 +35,15 @@
   `context` scoping `A11yReport.generate` and `expectNoA11yViolations`
   promise for semantics-based rules.
 * Phase 6: the example app now has a live before/after toggle (`SwitchListTile`)
-  demonstrating the same three deliberate violations fixed in place, plus a
-  regression test proving the fix genuinely clears them.
+  demonstrating one deliberate violation per rule, each isolated in its own
+  card, fixed in place, plus a regression test proving the fix genuinely
+  clears them.
+* Fixed the example app's `SemanticLabelRule` demo card: its unlabeled
+  `GestureDetector` had no semantics boundary of its own, so its tap action
+  merged upward into the card's title/description text — which gave the
+  merged node a non-empty "label" (the surrounding paragraph) and made the
+  violation undetectable. Wrapped it in a tight `Semantics(container: true)`
+  boundary.
+* README rewritten with full installation/usage/CI instructions, a rules
+  reference table, and screenshots of the example app's overlay and
+  tap-to-inspect popovers.
