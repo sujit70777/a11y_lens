@@ -1,14 +1,11 @@
-// You have generated a new plugin project without specifying the `--platforms`
-// flag. A plugin project with no platform support was generated. To add a
-// platform, run `flutter create -t plugin --platforms <platforms> .` under the
-// same directory. You can also find a detailed instruction on how to add
-// platforms in the `pubspec.yaml` at
-// https://flutter.dev/to/pubspec-plugin-platforms.
+/// a11y_lens — live accessibility auditing for Flutter apps.
+///
+/// This is the Phase 1 surface: the core Element-tree walker and the
+/// data model rules and reports are built on. No UI yet.
+library;
 
-import 'a11y_lens_platform_interface.dart';
-
-class A11yLens {
-  Future<String?> getPlatformVersion() {
-    return A11yLensPlatform.instance.getPlatformVersion();
-  }
-}
+export 'src/core/element_tree_walker.dart';
+export 'src/models/a11y_element_info.dart';
+export 'src/models/a11y_severity.dart';
+export 'src/models/a11y_violation.dart';
+export 'src/rules/a11y_rule.dart';

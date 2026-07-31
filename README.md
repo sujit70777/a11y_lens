@@ -1,18 +1,34 @@
 # a11y_lens
 
-A new Flutter plugin project.
+Live accessibility auditing for Flutter: inspects the running widget tree and
+flags accessibility violations in real time, with an on-screen debug
+overlay — runtime inspection rather than static lint rules.
 
-## Getting Started
+## Status
 
-This project is a starting point for a Flutter
-[plug-in package](https://flutter.dev/to/develop-plugins),
-a specialized package that includes platform-specific implementation code for
-Android and/or iOS.
+Early development, phase 1 of the build: the internal Element-tree walker.
+No public overlay or rules yet.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Currently available:
 
-The plugin project was generated without specifying the `--platforms` flag, no platforms are currently supported.
-To add platforms, run `flutter create -t plugin --platforms <platforms> .` in this directory.
-You can also find a detailed instruction on how to add platforms in the `pubspec.yaml` at https://flutter.dev/to/pubspec-plugin-platforms.
+- `ElementTreeWalker` — walks the live `Element` tree below a `BuildContext`
+  and captures each descendant's widget type, global render bounds, and any
+  explicit `Semantics` it carries, as a flat list of `A11yElementInfo`.
+- `A11yRule` — the interface accessibility checks (contrast, tap target
+  size, semantic labels, ...) will implement against that snapshot.
+- `A11yViolation` / `A11ySeverity` — the result types those checks will
+  produce.
+
+## Getting started
+
+```dart
+import 'package:a11y_lens/a11y_lens.dart';
+
+const walker = ElementTreeWalker();
+final elements = walker.walk(context);
+```
+
+Run from a post-frame callback (`WidgetsBinding.instance.addPostFrameCallback`)
+so layout has completed and `RenderBox` bounds are valid.
+
+See `example/` for a minimal usage demo.

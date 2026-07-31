@@ -1,24 +1,21 @@
-// This is a basic Flutter integration test.
-//
-// Since integration tests run in a full Flutter application, they can interact
-// with the host side of a plugin implementation, unlike Dart unit tests.
-//
 // For more information about Flutter integration tests, please see
 // https://flutter.dev/to/integration-testing
 
+import 'package:a11y_lens/a11y_lens.dart';
+import 'package:a11y_lens_example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-
-import 'package:a11y_lens/a11y_lens.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('getPlatformVersion test', (WidgetTester tester) async {
-    final A11yLens plugin = A11yLens();
-    final String? version = await plugin.getPlatformVersion();
-    // The version string depends on the host platform running the test, so
-    // just assert that some non-empty string is returned.
-    expect(version?.isNotEmpty, true);
+  testWidgets('walks the example app tree end to end', (tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    const walker = ElementTreeWalker();
+    final context = tester.element(find.byType(MyApp));
+    final elements = walker.walk(context);
+
+    expect(elements, isNotEmpty);
   });
 }
