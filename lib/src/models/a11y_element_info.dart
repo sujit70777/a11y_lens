@@ -30,8 +30,9 @@ class A11yElementInfo {
   /// Depth of [element] below the walk root, root children at depth 0.
   final int depth;
 
-  /// Global screen bounds of the nearest enclosing [RenderBox], if this
-  /// element is backed by one and it has been laid out.
+  /// Global screen bounds of the nearest descendant [RenderBox] (this
+  /// element's own render object if it has one, otherwise the first one
+  /// found walking down through its children), if it has been laid out.
   final Rect? bounds;
 
   /// The [SemanticsProperties] declared by this element, if [widget] is a

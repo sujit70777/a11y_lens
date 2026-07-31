@@ -9,13 +9,24 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('walks the example app tree end to end', (tester) async {
-    await tester.pumpWidget(const MyApp());
+  testWidgets(
+    'walks the example app tree and finds its deliberate violations',
+    (tester) async {
+      await tester.pumpWidget(const MyApp());
 
-    const walker = ElementTreeWalker();
-    final context = tester.element(find.byType(MyApp));
-    final elements = walker.walk(context);
+      const walker = ElementTreeWalker();
+      final context = tester.element(find.byType(MyApp));
+      final elements = walker.walk(context);
+      expect(elements, isNotEmpty);
 
-    expect(elements, isNotEmpty);
-  });
+      final violations = [
+        ...const ContrastRule().check(elements),
+        ...const TapTargetSizeRule().check(elements),
+      ];
+      expect(
+        violations.map((v) => v.ruleId),
+        containsAll(<String>['contrast', 'tap-target-size']),
+      );
+    },
+  );
 }

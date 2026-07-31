@@ -41,7 +41,11 @@ class ElementTreeWalker {
   }
 
   Rect? _boundsOf(Element element) {
-    if (element is! RenderObjectElement) return null;
+    // `Element.renderObject` walks down to the nearest descendant render
+    // object, not just this element's own — most interactive widgets
+    // (GestureDetector, IconButton, ElevatedButton, ...) are composed
+    // widgets with no RenderObject of their own, so restricting this to
+    // RenderObjectElements would leave them with no bounds at all.
     final renderObject = element.renderObject;
     if (renderObject is! RenderBox) return null;
     if (!renderObject.attached || !renderObject.hasSize) return null;

@@ -16,15 +16,47 @@ class MyApp extends StatelessWidget {
         body: Builder(
           builder: (context) {
             return Center(
-              child: ElevatedButton(
-                onPressed: () {
-                  const walker = ElementTreeWalker();
-                  final elements = walker.walk(context);
-                  debugPrint(
-                    'a11y_lens: walked ${elements.length} elements',
-                  );
-                },
-                child: const Text('Walk the tree'),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Deliberate violations for the rules below to catch.
+                  Container(
+                    color: Colors.white,
+                    padding: const EdgeInsets.all(16),
+                    child: const Text(
+                      'low contrast text',
+                      style: TextStyle(color: Color(0xFFDDDDDD)),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  GestureDetector(
+                    onTap: () {},
+                    child: const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: ColoredBox(color: Colors.red),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      const walker = ElementTreeWalker();
+                      final elements = walker.walk(context);
+                      final violations = [
+                        ...const ContrastRule().check(elements),
+                        ...const TapTargetSizeRule().check(elements),
+                      ];
+                      debugPrint(
+                        'a11y_lens: walked ${elements.length} elements, '
+                        'found ${violations.length} violations',
+                      );
+                      for (final violation in violations) {
+                        debugPrint('  - $violation: ${violation.message}');
+                      }
+                    },
+                    child: const Text('Check for violations'),
+                  ),
+                ],
               ),
             );
           },
