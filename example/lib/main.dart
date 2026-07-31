@@ -1,5 +1,5 @@
-import 'package:a11y_lens/a11y_lens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_a11y_lens/a11y_lens.dart';
 
 void main() {
   // Wrapping the app in A11yLensOverlay is all it takes: it walks the tree
@@ -8,58 +8,107 @@ void main() {
   runApp(const A11yLensOverlay(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  // Flips the demo below between "before" (three deliberate violations, for
+  // the overlay/rules to catch) and "after" (the same layout, fixed) — a
+  // live before/after comparison you can record straight from this screen.
+  bool _fixed = false;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('a11y_lens example')),
+        appBar: AppBar(title: const Text('flutter_a11y_lens example')),
         body: Builder(
           builder: (context) {
             return Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Deliberate violations for the rules below to catch.
-                  Container(
-                    color: Colors.white,
-                    padding: const EdgeInsets.all(16),
-                    child: const Text(
-                      'low contrast text',
-                      style: TextStyle(color: Color(0xFFDDDDDD)),
+                  SwitchListTile(
+                    title: const Text('Show fixed version'),
+                    subtitle: Text(
+                      _fixed
+                          ? 'After — no violations below'
+                          : 'Before — 3 deliberate violations below',
                     ),
+                    value: _fixed,
+                    onChanged: (value) => setState(() => _fixed = value),
                   ),
                   const SizedBox(height: 16),
-                  // Too small (TapTargetSizeRule) and has no Semantics
-                  // wrapper, so it's also missing a label (SemanticLabelRule).
-                  GestureDetector(
-                    onTap: () {},
-                    child: const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: ColoredBox(color: Colors.red),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  // Built (and thus traversed) right-then-left, but laid out
-                  // left-then-right — FocusOrderRule catches the mismatch.
-                  SizedBox(
-                    width: 116,
-                    height: 48,
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          left: 68,
-                          child: _labeledTapTarget('B (built first)'),
+                  // Scoped separately from the switch/button above and below
+                  // (both ordinary Material widgets outside this demo's
+                  // scope) so a violation check can target just the three
+                  // deliberate issues below.
+                  Column(
+                    key: const Key('a11yDemo'),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // 1. ContrastRule: text color too close to its background.
+                      Container(
+                        color: Colors.white,
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          _fixed ? 'readable text' : 'low contrast text',
+                          style: TextStyle(
+                            color: _fixed
+                                ? Colors.black87
+                                : const Color(0xFFDDDDDD),
+                          ),
                         ),
-                        Positioned(
-                          left: 0,
-                          child: _labeledTapTarget('A (built second)'),
+                      ),
+                      const SizedBox(height: 16),
+                      // 2. TapTargetSizeRule (too small) + SemanticLabelRule
+                      // (no Semantics wrapper, so also no label) in "before".
+                      _fixed
+                          ? _labeledTapTarget('tap target', size: 48)
+                          : GestureDetector(
+                              onTap: () {},
+                              child: const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: ColoredBox(color: Colors.red),
+                              ),
+                            ),
+                      const SizedBox(height: 16),
+                      // 3. FocusOrderRule: built (and thus traversed)
+                      // right-then-left in "before", but always laid out
+                      // left-then-right — the mismatch is what gets flagged.
+                      SizedBox(
+                        width: 116,
+                        height: 48,
+                        child: Stack(
+                          children: _fixed
+                              ? [
+                                  const Positioned(
+                                    left: 0,
+                                    child: _NamedTapTarget('A (built first)'),
+                                  ),
+                                  const Positioned(
+                                    left: 68,
+                                    child: _NamedTapTarget('B (built second)'),
+                                  ),
+                                ]
+                              : [
+                                  const Positioned(
+                                    left: 68,
+                                    child: _NamedTapTarget('B (built first)'),
+                                  ),
+                                  const Positioned(
+                                    left: 0,
+                                    child: _NamedTapTarget('A (built second)'),
+                                  ),
+                                ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
@@ -76,7 +125,7 @@ class MyApp extends StatelessWidget {
                         ...const FocusOrderRule().check(semanticsNodes),
                       ];
                       debugPrint(
-                        'a11y_lens: walked ${elements.length} elements, '
+                        'flutter_a11y_lens: walked ${elements.length} elements, '
                         'found ${violations.length} violations',
                       );
                       for (final violation in violations) {
@@ -95,17 +144,26 @@ class MyApp extends StatelessWidget {
   }
 }
 
-Widget _labeledTapTarget(String label) {
+Widget _labeledTapTarget(String label, {required double size}) {
   return Semantics(
     label: label,
     button: true,
     child: GestureDetector(
       onTap: () {},
-      child: const SizedBox(
-        width: 48,
-        height: 48,
-        child: ColoredBox(color: Colors.blue),
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: const ColoredBox(color: Colors.blue),
       ),
     ),
   );
+}
+
+class _NamedTapTarget extends StatelessWidget {
+  const _NamedTapTarget(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => _labeledTapTarget(label, size: 48);
 }

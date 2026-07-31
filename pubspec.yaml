@@ -1,7 +1,7 @@
-name: a11y_lens
+name: flutter_a11y_lens
 description: "Live accessibility auditing for Flutter: inspects the running widget tree and flags WCAG violations in real time, with an on-screen debug overlay."
 version: 0.0.1
-homepage:
+repository: https://github.com/sujit70777/a11y_lens
 
 environment:
   sdk: ^3.12.2
@@ -10,10 +10,14 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-
-dev_dependencies:
+  # A regular dependency, not dev-only: package:flutter_a11y_lens/testing.dart
+  # exposes a flutter_test harness (expectNoA11yViolations) for consumers to
+  # use in their own test files, which needs flutter_test resolvable from
+  # this package's lib/, not just its own tests.
   flutter_test:
     sdk: flutter
+
+dev_dependencies:
   flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the

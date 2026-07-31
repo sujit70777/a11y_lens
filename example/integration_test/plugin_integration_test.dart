@@ -1,7 +1,7 @@
 // For more information about Flutter integration tests, please see
 // https://flutter.dev/to/integration-testing
 
-import 'package:a11y_lens/a11y_lens.dart';
+import 'package:flutter_a11y_lens/a11y_lens.dart';
 import 'package:a11y_lens_example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

@@ -22,8 +22,11 @@ class A11yViolation {
 
   final A11ySeverity severity;
 
-  /// The widget type the violation was found on, if known.
-  final Type? widgetType;
+  /// The widget type the violation was found on, if known — as a string
+  /// (`widget.runtimeType.toString()`), not a [Type], so a violation loaded
+  /// from a JSON report (e.g. a CI baseline) compares equal to a freshly
+  /// captured one.
+  final String? widgetType;
 
   /// Global screen bounds of the violating widget, used to draw the overlay
   /// outline. Absent if the widget has no render geometry.
@@ -37,7 +40,7 @@ class A11yViolation {
     'ruleId': ruleId,
     'message': message,
     'severity': severity.name,
-    'widgetType': widgetType?.toString(),
+    'widgetType': widgetType,
     'bounds': bounds == null
         ? null
         : {
@@ -48,6 +51,25 @@ class A11yViolation {
           },
     'suggestedFix': suggestedFix,
   };
+
+  factory A11yViolation.fromJson(Map<String, Object?> json) {
+    final boundsJson = json['bounds'] as Map<String, Object?>?;
+    return A11yViolation(
+      ruleId: json['ruleId']! as String,
+      message: json['message']! as String,
+      severity: A11ySeverity.values.byName(json['severity']! as String),
+      widgetType: json['widgetType'] as String?,
+      bounds: boundsJson == null
+          ? null
+          : Rect.fromLTWH(
+              (boundsJson['left']! as num).toDouble(),
+              (boundsJson['top']! as num).toDouble(),
+              (boundsJson['width']! as num).toDouble(),
+              (boundsJson['height']! as num).toDouble(),
+            ),
+      suggestedFix: json['suggestedFix'] as String?,
+    );
+  }
 
   @override
   String toString() => 'A11yViolation($ruleId, $severity, $message)';

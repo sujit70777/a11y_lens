@@ -1,4 +1,4 @@
-import 'package:a11y_lens/a11y_lens.dart';
+import 'package:flutter_a11y_lens/a11y_lens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -67,9 +67,7 @@ void main() {
 
   testWidgets('ignores non-interactive widgets entirely', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: SizedBox(width: 10, height: 10)),
-      ),
+      const MaterialApp(home: Scaffold(body: SizedBox(width: 10, height: 10))),
     );
 
     final elements = walker.walk(tester.element(find.byType(Scaffold)));

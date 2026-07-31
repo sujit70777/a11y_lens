@@ -309,7 +309,11 @@ class _ViolationDetailPopover extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(_iconForSeverity(violation.severity), color: color, size: 18),
+                      Icon(
+                        _iconForSeverity(violation.severity),
+                        color: color,
+                        size: 18,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(

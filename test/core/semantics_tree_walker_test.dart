@@ -1,4 +1,4 @@
-import 'package:a11y_lens/a11y_lens.dart';
+import 'package:flutter_a11y_lens/a11y_lens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -78,14 +78,18 @@ void main() {
       ),
     );
 
-    final nodes = walker.walk(tester.element(find.byType(Scaffold)));
+    // The shared boundary enclosing both siblings sits above Scaffold
+    // (established by MaterialApp/WidgetsApp internals), so scope from the
+    // true root rather than Scaffold — matching how a real "check the whole
+    // app" caller would use this.
+    final nodes = walker.walk(tester.binding.rootElement!);
     final parent = nodes.firstWhere(
       (n) => n.childrenInTraversalOrder.length == 2,
     );
 
-    expect(
-      parent.childrenInTraversalOrder.map((c) => c.label).toList(),
-      ['first', 'second'],
-    );
+    expect(parent.childrenInTraversalOrder.map((c) => c.label).toList(), [
+      'first',
+      'second',
+    ]);
   });
 }

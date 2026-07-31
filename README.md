@@ -1,4 +1,4 @@
-# a11y_lens
+# flutter_a11y_lens
 
 Live accessibility auditing for Flutter: inspects the running widget tree and
 flags accessibility violations in real time, with an on-screen debug
@@ -6,8 +6,7 @@ overlay — runtime inspection rather than static lint rules.
 
 ## Status
 
-Early development, phase 4 of the build: semantic-label and focus-order
-rules. Still no CI/report mode.
+Early development, phase 5 of the build: CI/report mode.
 
 Currently available:
 
@@ -45,33 +44,50 @@ Currently available:
 - `A11yViolation` / `A11ySeverity` — the result types those checks produce
   (`A11yViolation` has value equality, so the same underlying issue compares
   equal across successive walks).
+- `A11yReport` — a point-in-time snapshot of every violation below a
+  `BuildContext`, exportable as JSON (`toJsonString()`) or Markdown
+  (`toMarkdown()`), with `newViolationsComparedTo(baseline)` to diff against
+  a checked-in baseline report.
+- `package:flutter_a11y_lens/testing.dart` — a `flutter test` harness:
+  `expectNoA11yViolations(tester)` fails the test if any violation is found,
+  headless, no device or screen reader needed. Pass `baseline:` to only fail
+  on violations not already in a checked-in report — fail the PR build on
+  *new* issues instead of every known one.
 
 ## Getting started
 
 ```dart
-import 'package:a11y_lens/a11y_lens.dart';
+import 'package:flutter_a11y_lens/a11y_lens.dart';
 
 void main() {
   runApp(A11yLensOverlay(child: const MyApp()));
 }
 ```
 
-That's the whole setup — no other wiring needed. To run checks programmatically
-instead (e.g. for a future CI mode), use the walkers and rules directly:
+That's the whole setup for live, in-app auditing — no other wiring needed.
+
+For CI, add a widget test using the harness:
 
 ```dart
-const walker = ElementTreeWalker();
-final elements = walker.walk(context);
+import 'package:flutter_a11y_lens/testing.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-const semanticsWalker = SemanticsTreeWalker(); // needs an active SemanticsHandle
-final semanticsNodes = semanticsWalker.walk(context);
-
-final violations = [
-  ...const ContrastRule().check(elements),
-  ...const TapTargetSizeRule().check(elements),
-  ...const SemanticLabelRule().check(semanticsNodes),
-  ...const FocusOrderRule().check(semanticsNodes),
-];
+void main() {
+  testWidgets('home screen has no accessibility violations', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await expectNoA11yViolations(tester);
+  });
+}
 ```
 
-See `example/` for a runnable demo with deliberate violations.
+To run checks programmatically instead — e.g. to write a report to disk —
+use the walkers and rules directly, or `A11yReport.generate`:
+
+```dart
+final report = A11yReport.generate(context); // walks + runs the default rules
+print(report.toMarkdown());
+File('a11y-report.json').writeAsStringSync(report.toJsonString());
+```
+
+See `example/` for a runnable demo with deliberate violations, including
+`example/test/a11y_test.dart` showing the harness catching them.

@@ -71,7 +71,7 @@ class ContrastRule extends A11yRule {
         A11yViolation(
           ruleId: id,
           severity: A11ySeverity.error,
-          widgetType: info.widgetType,
+          widgetType: info.widgetType.toString(),
           bounds: info.bounds,
           message:
               'Text contrast ratio ${ratio.toStringAsFixed(2)}:1 is below the '

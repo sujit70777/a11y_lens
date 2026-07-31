@@ -1,6 +1,6 @@
 # a11y_lens_example
 
-Demonstrates how to use the a11y_lens plugin.
+Demonstrates how to use the flutter_a11y_lens plugin.
 
 ## Getting Started
 

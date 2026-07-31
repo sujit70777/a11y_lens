@@ -1,4 +1,4 @@
-import 'package:a11y_lens/a11y_lens.dart';
+import 'package:flutter_a11y_lens/a11y_lens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,7 +31,7 @@ void main() {
       ),
     );
 
-    final nodes = walker.walk(tester.element(find.byType(Scaffold)));
+    final nodes = walker.walk(tester.binding.rootElement!);
     expect(rule.check(nodes), isEmpty);
   });
 
@@ -63,7 +63,7 @@ void main() {
         ),
       );
 
-      final nodes = walker.walk(tester.element(find.byType(Scaffold)));
+      final nodes = walker.walk(tester.binding.rootElement!);
       final violations = rule.check(nodes);
 
       expect(violations, isNotEmpty);
@@ -77,7 +77,7 @@ void main() {
       MaterialApp(home: Scaffold(body: _tappableBox('only'))),
     );
 
-    final nodes = walker.walk(tester.element(find.byType(Scaffold)));
+    final nodes = walker.walk(tester.binding.rootElement!);
     expect(rule.check(nodes), isEmpty);
   });
 }

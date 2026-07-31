@@ -63,7 +63,7 @@ class TapTargetSizeRule extends A11yRule {
         A11yViolation(
           ruleId: id,
           severity: A11ySeverity.warning,
-          widgetType: info.widgetType,
+          widgetType: info.widgetType.toString(),
           bounds: bounds,
           message:
               '${info.widgetType} tap target is '
