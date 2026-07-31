@@ -2,7 +2,10 @@ import 'package:a11y_lens/a11y_lens.dart';
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MyApp());
+  // Wrapping the app in A11yLensOverlay is all it takes: it walks the tree
+  // after every frame and draws an outline over anything the rules below
+  // flag. Tap an outline to see the rule, message, and suggested fix.
+  runApp(const A11yLensOverlay(child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {

@@ -8,3 +8,8 @@
   background lookup) and `TapTargetSizeRule` (48x48dp minimum, configurable
   size and widget set), backed by the pure-math `ColorContrast` utility. No
   public overlay yet.
+* Phase 3: `A11yLensOverlay`, the debug overlay — wraps the app, re-walks
+  after every frame, and draws a tap-to-inspect outline over each violation.
+  No-op in release builds. `A11yViolation` gained value equality so the
+  overlay's selection survives re-walks producing fresh instances of the
+  same issue.

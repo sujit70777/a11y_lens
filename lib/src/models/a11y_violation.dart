@@ -51,4 +51,24 @@ class A11yViolation {
 
   @override
   String toString() => 'A11yViolation($ruleId, $severity, $message)';
+
+  // Value equality, not identity: successive tree walks produce fresh
+  // instances for the same underlying issue, and callers (e.g. the overlay,
+  // tracking which violation is selected; a report, diffing two walks) need
+  // to recognize "the same violation" across walks rather than treat every
+  // instance as new.
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is A11yViolation &&
+          other.ruleId == ruleId &&
+          other.message == message &&
+          other.severity == severity &&
+          other.widgetType == widgetType &&
+          other.bounds == bounds &&
+          other.suggestedFix == suggestedFix);
+
+  @override
+  int get hashCode =>
+      Object.hash(ruleId, message, severity, widgetType, bounds, suggestedFix);
 }
