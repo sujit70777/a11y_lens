@@ -13,3 +13,9 @@
   No-op in release builds. `A11yViolation` gained value equality so the
   overlay's selection survives re-walks producing fresh instances of the
   same issue.
+* Phase 4: `SemanticsTreeWalker`, reading the real `SemanticsNode` tree
+  rather than the `Element` tree, plus `SemanticLabelRule` and
+  `FocusOrderRule` built on it — catching widgets that set semantics via a
+  custom `RenderObject` (not just an explicit `Semantics` widget), same as a
+  screen reader would encounter them. Both are on by default in
+  `A11yLensOverlay`, which now manages the `SemanticsHandle` they need.

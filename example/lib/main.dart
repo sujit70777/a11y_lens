@@ -32,6 +32,8 @@ class MyApp extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  // Too small (TapTargetSizeRule) and has no Semantics
+                  // wrapper, so it's also missing a label (SemanticLabelRule).
                   GestureDetector(
                     onTap: () {},
                     child: const SizedBox(
@@ -41,13 +43,37 @@ class MyApp extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  // Built (and thus traversed) right-then-left, but laid out
+                  // left-then-right — FocusOrderRule catches the mismatch.
+                  SizedBox(
+                    width: 116,
+                    height: 48,
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          left: 68,
+                          child: _labeledTapTarget('B (built first)'),
+                        ),
+                        Positioned(
+                          left: 0,
+                          child: _labeledTapTarget('A (built second)'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () {
                       const walker = ElementTreeWalker();
                       final elements = walker.walk(context);
+                      const semanticsWalker = SemanticsTreeWalker();
+                      final semanticsNodes = semanticsWalker.walk(context);
+
                       final violations = [
                         ...const ContrastRule().check(elements),
                         ...const TapTargetSizeRule().check(elements),
+                        ...const SemanticLabelRule().check(semanticsNodes),
+                        ...const FocusOrderRule().check(semanticsNodes),
                       ];
                       debugPrint(
                         'a11y_lens: walked ${elements.length} elements, '
@@ -67,4 +93,19 @@ class MyApp extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget _labeledTapTarget(String label) {
+  return Semantics(
+    label: label,
+    button: true,
+    child: GestureDetector(
+      onTap: () {},
+      child: const SizedBox(
+        width: 48,
+        height: 48,
+        child: ColoredBox(color: Colors.blue),
+      ),
+    ),
+  );
 }

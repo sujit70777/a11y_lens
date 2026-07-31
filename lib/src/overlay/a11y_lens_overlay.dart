@@ -2,12 +2,17 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../core/element_tree_walker.dart';
+import '../core/semantics_tree_walker.dart';
 import '../models/a11y_severity.dart';
 import '../models/a11y_violation.dart';
 import '../rules/a11y_rule.dart';
+import '../rules/a11y_semantics_rule.dart';
 import '../rules/contrast_rule.dart';
+import '../rules/focus_order_rule.dart';
+import '../rules/semantic_label_rule.dart';
 import '../rules/tap_target_size_rule.dart';
 
 /// Wrap the root of an app in [A11yLensOverlay] to audit it live:
@@ -19,13 +24,22 @@ import '../rules/tap_target_size_rule.dart';
 /// ```
 ///
 /// After every frame, it walks the widget tree below [child], runs [rules]
-/// against the snapshot, and draws a colored outline over each violating
-/// widget — red for [A11ySeverity.error], amber for
+/// and [semanticsRules] against the snapshot, and draws a colored outline
+/// over each violating widget — red for [A11ySeverity.error], amber for
 /// [A11ySeverity.warning], blue for [A11ySeverity.info]. Tapping an outline
 /// opens a popover with the rule, message, and suggested fix.
 ///
+/// [semanticsRules] (on by default) reads the real [SemanticsNode] tree
+/// rather than the `Element` tree, so it needs an active [SemanticsHandle]
+/// to make the engine compute it — this widget acquires one automatically
+/// whenever [semanticsRules] is non-empty, for as long as it's mounted and
+/// [enabled]. That has a real (debug/profile-only) performance cost; pass
+/// `semanticsRules: []` to opt out if it matters for a given session. Its
+/// own outline/popover widgets are built with `excludeFromSemantics: true`
+/// so they never show up in that tree themselves.
+///
 /// A no-op in release builds: [build] returns [child] unchanged, so the
-/// walker, rules, and overlay widgets are all compiled away since
+/// walkers, rules, and overlay widgets are all compiled away since
 /// `kReleaseMode` is a compile-time constant. Set [enabled] to false to
 /// also disable it in debug/profile builds (e.g. behind a feature flag).
 class A11yLensOverlay extends StatefulWidget {
@@ -33,15 +47,22 @@ class A11yLensOverlay extends StatefulWidget {
     super.key,
     required this.child,
     this.rules = const [ContrastRule(), TapTargetSizeRule()],
+    this.semanticsRules = const [SemanticLabelRule(), FocusOrderRule()],
     this.enabled = true,
   });
 
   final Widget child;
 
-  /// The checks run against every walked frame. Defaults to the built-in
-  /// contrast and tap-target-size rules; pass a custom list to add
-  /// team-specific rules or drop the defaults.
+  /// Element-tree-based checks run against every walked frame. Defaults to
+  /// the built-in contrast and tap-target-size rules; pass a custom list to
+  /// add team-specific rules or drop the defaults.
   final List<A11yRule> rules;
+
+  /// Semantics-tree-based checks run against every walked frame. Defaults
+  /// to the built-in semantic-label and focus-order rules. Pass an empty
+  /// list to disable semantics auditing (and the [SemanticsHandle] it
+  /// requires) entirely.
+  final List<A11ySemanticsRule> semanticsRules;
 
   /// Set to false to disable auditing without removing the widget (e.g.
   /// from a debug settings toggle). Has no effect in release builds, which
@@ -54,23 +75,29 @@ class A11yLensOverlay extends StatefulWidget {
 
 class _A11yLensOverlayState extends State<A11yLensOverlay> {
   static const ElementTreeWalker _walker = ElementTreeWalker();
+  static const SemanticsTreeWalker _semanticsWalker = SemanticsTreeWalker();
 
   final GlobalKey _childKey = GlobalKey(debugLabel: 'a11yLensChild');
 
   List<A11yViolation> _violations = const [];
   A11yViolation? _selected;
+  SemanticsHandle? _semanticsHandle;
 
   bool get _active => widget.enabled && !kReleaseMode;
+
+  bool get _needsSemanticsHandle => _active && widget.semanticsRules.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
+    _updateSemanticsHandle();
     if (_active) _scheduleWalk();
   }
 
   @override
   void didUpdateWidget(covariant A11yLensOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _updateSemanticsHandle();
     if (_active) {
       _scheduleWalk();
     } else if (_violations.isNotEmpty || _selected != null) {
@@ -78,6 +105,22 @@ class _A11yLensOverlayState extends State<A11yLensOverlay> {
         _violations = const [];
         _selected = null;
       });
+    }
+  }
+
+  @override
+  void dispose() {
+    _semanticsHandle?.dispose();
+    super.dispose();
+  }
+
+  void _updateSemanticsHandle() {
+    final needsHandle = _needsSemanticsHandle;
+    if (needsHandle && _semanticsHandle == null) {
+      _semanticsHandle = SemanticsBinding.instance.ensureSemantics();
+    } else if (!needsHandle && _semanticsHandle != null) {
+      _semanticsHandle!.dispose();
+      _semanticsHandle = null;
     }
   }
 
@@ -98,6 +141,13 @@ class _A11yLensOverlayState extends State<A11yLensOverlay> {
     final violations = <A11yViolation>[
       for (final rule in widget.rules) ...rule.check(elements),
     ];
+
+    if (widget.semanticsRules.isNotEmpty) {
+      final semanticsNodes = _semanticsWalker.walk(context);
+      for (final rule in widget.semanticsRules) {
+        violations.addAll(rule.check(semanticsNodes));
+      }
+    }
 
     setState(() {
       _violations = violations;
@@ -184,6 +234,7 @@ class _ViolationOutline extends StatelessWidget {
       rect: violation.bounds!,
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -237,6 +288,7 @@ class _ViolationDetailPopover extends StatelessWidget {
         Positioned.fill(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
             onTap: onDismiss,
             child: const ColoredBox(color: Colors.transparent),
           ),
@@ -269,6 +321,7 @@ class _ViolationDetailPopover extends StatelessWidget {
                         ),
                       ),
                       GestureDetector(
+                        excludeFromSemantics: true,
                         onTap: onDismiss,
                         child: const Icon(
                           Icons.close,

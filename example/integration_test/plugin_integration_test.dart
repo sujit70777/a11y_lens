@@ -19,13 +19,23 @@ void main() {
       final elements = walker.walk(context);
       expect(elements, isNotEmpty);
 
+      const semanticsWalker = SemanticsTreeWalker();
+      final semanticsNodes = semanticsWalker.walk(context);
+
       final violations = [
         ...const ContrastRule().check(elements),
         ...const TapTargetSizeRule().check(elements),
+        ...const SemanticLabelRule().check(semanticsNodes),
+        ...const FocusOrderRule().check(semanticsNodes),
       ];
       expect(
         violations.map((v) => v.ruleId),
-        containsAll(<String>['contrast', 'tap-target-size']),
+        containsAll(<String>[
+          'contrast',
+          'tap-target-size',
+          'semantic-label',
+          'focus-order',
+        ]),
       );
     },
   );
