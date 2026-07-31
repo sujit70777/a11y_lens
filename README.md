@@ -19,7 +19,7 @@ toggle — the screenshots below are that app, running on iOS.
   <img
     src="https://raw.githubusercontent.com/sujit70777/a11y_lens/main/screenshot/overlay-overview.png"
     alt="The example app listing four demo cards, one per rule (ContrastRule, TapTargetSizeRule, SemanticLabelRule, FocusOrderRule), each with a colored outline drawn over its deliberate violation"
-    width="700">
+    width="300">
 </p>
 
 Tap any outline for its detail popover:
