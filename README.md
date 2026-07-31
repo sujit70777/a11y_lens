@@ -15,7 +15,12 @@ violations without a device or screen reader.
 The `example/` app demonstrates all four rules with a live before/after
 toggle — the screenshots below are that app, running on iOS.
 
-![The example app listing four demo cards, one per rule (ContrastRule, TapTargetSizeRule, SemanticLabelRule, FocusOrderRule), each with a colored outline drawn over its deliberate violation](https://raw.githubusercontent.com/sujit70777/a11y_lens/main/screenshot/overlay-overview.png)
+<p align="center">
+  <img
+    src="https://raw.githubusercontent.com/sujit70777/a11y_lens/main/screenshot/overlay-overview.png"
+    alt="The example app listing four demo cards, one per rule (ContrastRule, TapTargetSizeRule, SemanticLabelRule, FocusOrderRule), each with a colored outline drawn over its deliberate violation"
+    width="700">
+</p>
 
 Tap any outline for its detail popover:
 
